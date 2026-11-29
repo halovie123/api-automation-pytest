@@ -3,16 +3,29 @@ import pytest
 import requests
 
 
+def extract_booking_ids(response):
+    return [
+        item["bookingid"]
+        for item in response.json()
+    ]
+
+def get_booking_body(booking_client, booking_id):
+    response = booking_client.get(booking_id)
+
+    assert response.status_code == 200, response.text
+
+    return response.json()
+
 # TC17 - Booking vừa tạo có trong danh sách
-def test_new_booking_exists_in_list(booking_client, booking):
+def test_list_contains_booking_when_created(
+    booking_client, booking
+):
     booking_id, _ = booking
 
     r = booking_client.list()
 
     assert r.status_code == 200
-
-    ids = [item["bookingid"] for item in r.json()]
-    assert booking_id in ids
+    assert booking_id in extract_booking_ids(r)
 
 
 # TC18 - Danh sách chứa booking ID hợp lệ
@@ -37,7 +50,9 @@ def test_booking_ids_are_valid(booking_client, booking):
 
 
 # TC19 - Lọc theo cả firstname và lastname
-def test_filter_by_full_name(booking_client, booking):
+def test_filter_returns_booking_when_full_name_matches(
+    booking_client, booking
+):
     booking_id, payload = booking
 
     r = booking_client.list(
@@ -48,9 +63,7 @@ def test_filter_by_full_name(booking_client, booking):
     )
 
     assert r.status_code == 200
-
-    ids = [item["bookingid"] for item in r.json()]
-    assert booking_id in ids
+    assert booking_id in extract_booking_ids(r)
 
 
 # TC20 - Kiểm tra Content-Type
@@ -128,7 +141,9 @@ def test_create_booking_with_prices(
 
 
 # TC26 - PUT cập nhật lastname
-def test_put_update_lastname(booking_client, booking):
+def test_put_updates_lastname_when_authorized(
+    booking_client, booking
+):
     booking_id, payload = booking
 
     updated = {
@@ -141,14 +156,15 @@ def test_put_update_lastname(booking_client, booking):
     assert r.status_code == 200
     assert r.json()["lastname"] == "UpdatedLastname"
 
-    check = booking_client.get(booking_id)
+    body = get_booking_body(booking_client, booking_id)
 
-    assert check.status_code == 200
-    assert check.json()["lastname"] == "UpdatedLastname"
+    assert body["lastname"] == "UpdatedLastname"
 
 
 # TC27 - PUT cập nhật depositpaid
-def test_put_update_depositpaid(booking_client, booking):
+def test_put_updates_depositpaid_when_authorized(
+    booking_client, booking
+):
     booking_id, payload = booking
 
     updated = {
@@ -161,14 +177,15 @@ def test_put_update_depositpaid(booking_client, booking):
     assert r.status_code == 200
     assert r.json()["depositpaid"] is False
 
-    check = booking_client.get(booking_id)
+    body = get_booking_body(booking_client, booking_id)
 
-    assert check.status_code == 200
-    assert check.json()["depositpaid"] is False
+    assert body["depositpaid"] is False
 
 
 # TC28 - PUT cập nhật bookingdates
-def test_put_update_booking_dates(booking_client, booking):
+def test_put_updates_dates_when_authorized(
+    booking_client, booking
+):
     booking_id, payload = booking
 
     new_dates = {
@@ -186,14 +203,15 @@ def test_put_update_booking_dates(booking_client, booking):
     assert r.status_code == 200
     assert r.json()["bookingdates"] == new_dates
 
-    check = booking_client.get(booking_id)
+    body = get_booking_body(booking_client, booking_id)
 
-    assert check.status_code == 200
-    assert check.json()["bookingdates"] == new_dates
+    assert body["bookingdates"] == new_dates
 
 
 # TC29 - PATCH chỉ cập nhật lastname
-def test_patch_only_lastname(booking_client, booking):
+def test_patch_updates_lastname_when_authorized(
+    booking_client, booking
+):
     booking_id, payload = booking
 
     r = booking_client.patch(
@@ -203,11 +221,7 @@ def test_patch_only_lastname(booking_client, booking):
 
     assert r.status_code == 200
 
-    check = booking_client.get(booking_id)
-
-    assert check.status_code == 200
-
-    body = check.json()
+    body = get_booking_body(booking_client, booking_id)
 
     assert body["lastname"] == "PatchedLastname"
     assert body["firstname"] == payload["firstname"]
@@ -215,12 +229,12 @@ def test_patch_only_lastname(booking_client, booking):
 
 
 # TC30 - PATCH không có xác thực
-def test_patch_without_auth_is_rejected(
+def test_patch_rejects_update_without_auth(
     booking_client, booking
 ):
     booking_id, payload = booking
 
-    # Dùng request riêng để không gửi credentials
+    # Request riêng, không gửi credentials
     r = requests.patch(
         f"{booking_client.base_url}/booking/{booking_id}",
         json={"firstname": "Unauthorized"},
@@ -230,7 +244,6 @@ def test_patch_without_auth_is_rejected(
 
     assert r.status_code in (401, 403)
 
-    check = booking_client.get(booking_id)
+    body = get_booking_body(booking_client, booking_id)
 
-    assert check.status_code == 200
-    assert check.json()["firstname"] == payload["firstname"]
+    assert body["firstname"] == payload["firstname"]

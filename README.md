@@ -1,42 +1,112 @@
-# Restful Booker API Automation Testing (Python + pytest)
 
-[![Python API Tests](https://github.com/halovie123/api-automation-pytest/actions/workflows/pytest-api.yml/badge.svg)](https://github.com/halovie123/api-automation-pytest/actions/workflows/pytest-api.yml)
+# Restful Booker API Automation Testing
 
-A portfolio project demonstrating **automated REST API testing** with **Python, pytest, Requests, JSON Schema validation, Allure Report, and GitHub Actions**. The suite automates **16 test cases** against the public [Restful Booker API](https://restful-booker.herokuapp.com/), covering authentication, health checks, booking CRUD, response validation, filtering, and negative scenarios.
+[![API pytest](https://github.com/halovie123/api-automation-pytest/actions/workflows/pytest.yml/badge.svg)](https://github.com/halovie123/api-automation-pytest/actions/workflows/pytest.yml)
 
-## Overview
+## Project Overview
 
-| Item | Details |
-| --- | --- |
-| System under test | [Restful Booker](https://restful-booker.herokuapp.com/) |
-| Python version in CI | 3.12 |
-| Test framework | pytest |
-| HTTP client | Requests |
-| Schema validation | jsonschema |
-| Test reports | JUnit XML and Allure |
-| CI/CD | GitHub Actions |
-| Verified CI run | **16 passed, 0 failed (2.96 s)** on November 25, 2026 |
+This project demonstrates automated REST API testing using Python, pytest, and Requests.
 
-**[See the successful GitHub Actions run](https://github.com/halovie123/api-automation-pytest/actions/runs/45590817327)**
+The automation framework contains **30 API test cases** for the Restful Booker API.
 
-> These are the results of a specific CI run, not a guarantee that future runs will always pass. The API is a shared demo service and can reset its data.
+The test suite covers:
 
-## Repository structure
+- API Health Check
+- Authentication Testing
+- CRUD Operations
+- Positive and Negative Testing
+- Data-Driven Testing
+- JSON Schema Validation
+- API Response Validation
+- Automated Test Data Setup and Cleanup
+
+## Technologies Used
+
+| Technology | Purpose |
+|---|---|
+| Python 3.12 | Programming language |
+| pytest | Test automation framework |
+| Requests | HTTP API requests |
+| JSON Schema | Response schema validation |
+| pytest-html | HTML test reports |
+| Allure Report | Detailed test reporting |
+| GitHub Actions | Continuous Integration |
+| Git & GitHub | Version control |
+
+## Test Execution Results
+
+The following results were verified on GitHub Actions on November 27, 2026.
+
+| Metric | Result |
+|---|---|
+| Total Test Cases | 30 |
+| Passed | 30 |
+| Failed | 0 |
+| Pass Rate | 100% |
+| Test Duration | 1.12 seconds |
+| CI Status | Success |
+
+[View Successful GitHub Actions Run](https://github.com/halovie123/api-automation-pytest/actions/runs/46029756239)
+
+> These results represent a verified CI execution. The Restful Booker API is a public demo service, so future execution results may vary.
+
+
+## Project Structure
 
 ```text
 api-automation-pytest/
-├── .github/
-│   └── workflows/
-│       └── pytest-api.yml     # Automated CI pipeline
-├── tests/
-│   └── test_booking.py        # 16 API test cases
-├── conftest.py                # Session, token, and booking fixtures
-├── settings.py                # API URL and environment-based credentials
-├── pytest.ini                 # pytest configuration and smoke marker
-├── requirements.txt           # Python dependencies
-├── .gitignore                 # Ignore generated/local files
-└── README.md
+|
+|-- .github/
+|   |-- workflows/
+|       |-- pytest.yml
+|
+|-- api/
+|   |-- __init__.py
+|   |-- booking_client.py
+|
+|-- config/
+|   |-- __init__.py
+|   |-- settings.py
+|
+|-- data/
+|   |-- bookings.json
+|
+|-- tests/
+|   |-- test_booking.py
+|   |-- test_booking_extended.py
+|
+|-- conftest.py
+|-- settings.py
+|-- pytest.ini
+|-- requirements.txt
+|-- .gitignore
+|-- README.md
 ```
+
+### Folder and File Descriptions
+
+| Component | Description |
+|---|---|
+| `api/booking_client.py` | Encapsulates HTTP requests for booking operations |
+| `config/settings.py` | Manages API URL, timeout and credentials |
+| `data/bookings.json` | Stores reusable test data |
+| `tests/test_booking.py` | Contains the first 16 API test cases |
+| `tests/test_booking_extended.py` | Contains 14 additional API test cases |
+| `conftest.py` | Defines pytest fixtures, setup and teardown |
+| `pytest.ini` | Configures pytest and custom markers |
+| `requirements.txt` | Lists required Python packages |
+| `.github/workflows/pytest.yml` | Automates test execution with GitHub Actions |
+
+### Framework Design
+
+The framework separates responsibilities into three layers:
+
+- **API Client Layer:** Handles HTTP requests and authentication.
+- **Test Layer:** Defines test scenarios and assertions.
+- **Fixture & Data Layer:** Manages reusable test data, setup and cleanup.
+
+This structure improves code reusability, readability and maintainability.
+
 
 ## API endpoints covered
 
@@ -51,28 +121,68 @@ api-automation-pytest/
 | `PATCH` | `/booking/{id}` | Authenticated partial update |
 | `DELETE` | `/booking/{id}` | Delete and verify deletion |
 
-## Test cases
 
-| ID | Test scenario | Category |
-| --- | --- | --- |
-| TC01 | Health check returns `201 Created` | Smoke |
-| TC02 | Successful authentication returns a non-empty token | Smoke |
-| TC03 | Incorrect password is rejected | Negative |
-| TC04 | Empty username is rejected | Negative |
-| TC05 | Empty password is rejected | Negative |
-| TC06 | Get booking list | Positive |
-| TC07 | Create booking and verify booking ID | Positive |
-| TC08 | Get newly created booking and compare its data | Smoke |
-| TC09 | Validate booking response against JSON Schema | Contract |
-| TC10 | Unknown booking ID returns `404` | Negative |
-| TC11 | Filter bookings by first name | Positive |
-| TC12 | Filter bookings by last name | Positive |
-| TC13 | Authorized PUT updates and persists booking data | Positive |
-| TC14 | PUT without authentication is rejected (`401` or `403`) | Negative |
-| TC15 | Authorized PATCH updates a field while preserving others | Positive |
-| TC16 | Delete booking and confirm subsequent GET returns `404` | Smoke |
+## API Test Cases
 
-TC03–TC05 use `@pytest.mark.parametrize` to create three separate pytest test cases. Four tests have the `smoke` marker.
+The project includes **30 automated API test cases** covering
+authentication, booking management, CRUD operations, response
+validation, and negative testing.
+
+| Test ID | Test Scenario | Test Type |
+|---|---|---|
+| TC01 | Verify API health check | Smoke |
+| TC02 | Verify authentication with valid credentials | Smoke |
+| TC03 | Verify authentication with incorrect password | Negative |
+| TC04 | Verify authentication with empty username | Negative |
+| TC05 | Verify authentication with empty password | Negative |
+| TC06 | Verify booking list retrieval | Positive |
+| TC07 | Verify booking creation with valid data | Positive |
+| TC08 | Verify retrieval of a newly created booking | Smoke |
+| TC09 | Validate booking response against JSON Schema | Schema |
+| TC10 | Verify GET returns 404 for unknown booking | Negative |
+| TC11 | Filter bookings by firstname | Positive |
+| TC12 | Filter bookings by lastname | Positive |
+| TC13 | Verify authorized PUT updates booking data | Positive |
+| TC14 | Verify PUT without authentication is rejected | Negative |
+| TC15 | Verify authorized PATCH updates additionalneeds | Positive |
+| TC16 | Verify authorized DELETE removes booking | Smoke |
+| TC17 | Verify newly created booking appears in list | Positive |
+| TC18 | Validate booking IDs in response list | Validation |
+| TC19 | Filter bookings by firstname and lastname | Positive |
+| TC20 | Verify booking response Content-Type | Validation |
+| TC21 | Verify booking check-in and check-out dates | Positive |
+| TC22 | Verify depositpaid and additionalneeds fields | Positive |
+| TC23 | Create booking with totalprice = 0 | Data-Driven |
+| TC24 | Create booking with totalprice = 1 | Data-Driven |
+| TC25 | Create booking with totalprice = 9999 | Data-Driven |
+| TC26 | Verify authorized PUT updates lastname | Positive |
+| TC27 | Verify authorized PUT updates depositpaid | Positive |
+| TC28 | Verify authorized PUT updates bookingdates | Positive |
+| TC29 | Verify authorized PATCH updates lastname | Positive |
+| TC30 | Verify PATCH without authentication is rejected | Negative |
+
+### Test Design Techniques
+
+The automated test suite applies:
+
+- Positive Testing
+- Negative Testing
+- Data-Driven Testing using pytest.mark.parametrize
+- JSON Schema Validation
+- CRUD Testing
+- Response Status and Body Validation
+- Test Data Setup and Teardown using pytest fixtures
+
+### Test Organization
+
+- `test_booking.py`: 16 test cases (TC01–TC16)
+- `test_booking_extended.py`: 14 test cases (TC17–TC30)
+
+Parameterized tests are counted as separate executed test cases.
+
+The framework uses reusable API clients, fixtures, and helper
+functions to reduce code duplication and improve maintainability.
+
 
 ## Fixtures and test isolation
 
@@ -84,120 +194,263 @@ Fixtures in `conftest.py`:
 
 Tests using `booking` do not depend on a hard-coded ID or the execution order of another test. Cleanup is **best effort** because external demo API failures or resets can occur.
 
-## Prerequisites and installation
 
-- Python **3.12** recommended (same version as CI).
-- Internet access to `https://restful-booker.herokuapp.com`.
-- Optional: Node.js and Allure CLI for HTML reporting.
+## Installation & Setup
 
-### Windows / VS Code (CMD)
+### Prerequisites
+
+- Python 3.12
+- Git
+- Internet connection
+- VS Code (recommended)
+- Allure CLI (optional, for viewing Allure reports)
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/halovie123/api-automation-pytest.git
+
+cd api-automation-pytest
+```
+
+### 2. Create a Virtual Environment
+
+Windows (CMD):
 
 ```bat
-git clone https://github.com/halovie123/api-automation-pytest.git
-cd api-automation-pytest
 python -m venv .venv
+
 .venv\Scripts\activate.bat
+```
+
+Windows (PowerShell):
+
+```powershell
+python -m venv .venv
+
+.\.venv\Scripts\Activate.ps1
+```
+
+### 3. Install Dependencies
+
+```bash
 python -m pip install -r requirements.txt
 ```
 
-For PowerShell, use `.\.venv\Scripts\Activate.ps1` instead. For macOS/Linux, activate with `source .venv/bin/activate`.
+### 4. Environment Configuration
 
-### Configuration
+The framework reads API settings from
+`config/settings.py`.
 
-`settings.py` defines the API URL and reads credentials from the environment:
+| Variable | Description |
+|---|---|
+| BASE_URL | Restful Booker API URL |
+| API_TIMEOUT | HTTP request timeout |
+| RB_USERNAME | API authentication username |
+| RB_PASSWORD | API authentication password |
 
-| Setting | Description |
-| --- | --- |
-| `BASE_URL` | `https://restful-booker.herokuapp.com` |
-| `RB_USERNAME` | Username, defaults to `admin` for the demo |
-| `RB_PASSWORD` | Password, defaults to public demo password locally |
+Default API URL:
 
-To set demo credentials explicitly in Windows CMD:
+https://restful-booker.herokuapp.com
 
-```bat
-set RB_USERNAME=admin
-set RB_PASSWORD=password123
-```
+The project uses public demo credentials for local testing.
 
-**Security:** The values shown are public demo credentials only. Never commit real secrets. GitHub Actions reads `RB_PASSWORD` from a repository secret. For a production project, remove credential fallbacks and require environment variables.
+GitHub Actions uses repository secrets for credentials.
 
-## Running tests locally
+## Running Automated Tests
 
-All 16 tests:
+### Run All API Tests
 
-```bat
+```bash
 python -m pytest -v
 ```
 
-Smoke tests only:
+Expected test count: 30.
 
-```bat
+### Run Smoke Tests
+
+```bash
 python -m pytest -m smoke -v
 ```
 
-Filter by test name:
+### Run Basic Test Suite
 
-```bat
-python -m pytest -k "booking_schema" -v
+```bash
+python -m pytest tests/test_booking.py -v
 ```
 
-### JUnit XML report
+### Run Extended Test Suite
 
-```bat
-python -m pytest -v --junitxml=report.xml
+```bash
+python -m pytest tests/test_booking_extended.py -v
 ```
 
-### Allure report
+### Run a Specific Test
 
-The `allure-pytest` plugin is included in `requirements.txt`:
+```bash
+python -m pytest -k "auth" -v
+```
+
+## Test Reporting
+
+The framework supports three reporting formats:
+
+- pytest-html
+- JUnit XML
+- Allure Report
+
+### 1. Generate HTML Report
+
+```bash
+python -m pytest -v --html=reports/report.html --self-contained-html
+```
+
+Output:
+
+`reports/report.html`
+
+On Windows CMD, open the report with:
 
 ```bat
+start "" "reports\report.html"
+```
+
+### 2. Generate JUnit XML Report
+
+```bash
+python -m pytest -v --junitxml=reports/report.xml
+```
+
+Output:
+
+`reports/report.xml`
+
+### 3. Generate Allure Report
+
+```bash
 python -m pytest -v --alluredir=allure-results --clean-alluredir
 ```
 
-Install the appropriate Allure CLI (CI uses `npm install -g allure`) and create/open the HTML report:
+View the results using Allure CLI:
 
-```bat
-allure generate allure-results -o allure-report
-allure open allure-report
+```bash
+allure serve allure-results
 ```
 
-Generated reports and raw results are ignored by Git to avoid committing bulky or sensitive run data.
+### 4. Generate All Reports in One Run
 
-## GitHub Actions CI/CD
+```bash
+python -m pytest -v --html=reports/report.html --self-contained-html --junitxml=reports/report.xml --alluredir=allure-results --clean-alluredir
+```
 
-Workflow: [`.github/workflows/pytest-api.yml`](.github/workflows/pytest.yml)
+The report directories are excluded from version control
+using `.gitignore`.
 
-**Triggers:** each push to `main` and manual `workflow_dispatch`.
+## Test Execution Results
 
-The workflow:
+The automated test suite includes 30 API test cases.
 
-1. Checks out source code and installs Python 3.12.
-2. Installs dependencies and Allure CLI.
-3. Runs pytest using the GitHub secret `RB_PASSWORD`.
-4. Generates `reports/report.xml` and Allure results/HTML.
-5. Uploads the **`pytest-api-reports`** artifact for review.
+A verified GitHub Actions run on November 27, 2026
+completed successfully:
 
-**[View workflow runs](https://github.com/halovie123/api-automation-pytest/actions/workflows/pytest-api.yml)**
+- Total: 30 tests
+- Passed: 30
+- Failed: 0
+- Execution time: 1.12 seconds
 
-To download reports: open a workflow run → **Summary** → **Artifacts** → `pytest-api-reports`. The artifact includes `reports/report.xml`, `allure-results/`, and `allure-report/` when generated successfully.
+[View Verified CI Run](https://github.com/halovie123/api-automation-pytest/actions/runs/46029756239)
 
-The upload step uses `if: always()` to retain any available evidence even if tests fail.
+Results may vary because Restful Booker is a shared
+public demo API.
 
-## Verified test execution
 
-**GitHub Actions run:** [45590817327](https://github.com/halovie123/api-automation-pytest/actions/runs/45590817327), **November 25, 2026**.
+## Test Report Screenshots
 
-| Metric | Verified result |
-| --- | ---: |
-| Test cases executed | **16** |
-| Passed | **16** |
-| Failed | **0** |
-| Test execution time | **2.96 s** |
-| Workflow conclusion | **Success** |
-| CI report artifact | **`pytest-api-reports`** — uploaded |
+### Pytest HTML Report
 
-This successful run is documented evidence, not an assertion that the shared API will always behave the same way.
+The screenshot below shows the automated API test
+execution results generated using pytest-html.
+
+![Pytest HTML Report](docs/images/pytest-html-report.png)
+
+
+### Allure Report
+
+The screenshot below shows the automated API
+test execution results generated using Allure Report.
+
+![Allure Report](docs/images/allure-report.png)
+
+
+
+## CI/CD with GitHub Actions
+
+This project uses GitHub Actions to automatically execute
+the API test suite whenever code is pushed to GitHub.
+
+### Workflow Configuration
+
+Workflow file:
+
+`.github/workflows/pytest.yml`
+
+Workflow name: **API pytest**
+
+### CI/CD Pipeline
+
+The automated workflow performs the following steps:
+
+1. Checkout the repository source code.
+2. Set up Python 3.12.
+3. Install project dependencies.
+4. Execute all 30 API tests using pytest.
+5. Generate pytest-html and JUnit XML reports.
+6. Generate the Allure Report.
+7. Upload test reports as GitHub Actions artifacts.
+
+### Workflow Triggers
+
+The workflow runs automatically on:
+
+- Push events.
+- Manual execution using workflow_dispatch.
+
+### Test Reports
+
+After each CI execution, the available reports are
+uploaded as an artifact named `pytest-report`.
+
+The artifact contains:
+
+- `reports/report.html`
+- `reports/report.xml`
+- `allure-results/`
+- `allure-report/`
+
+### CI/CD Execution Results
+
+A verified GitHub Actions run completed successfully
+on November 27, 2026.
+
+| Metric | Result |
+|---|---|
+| Total Tests | 30 |
+| Passed | 30 |
+| Failed | 0 |
+| Execution Time | 1.12 seconds |
+| Workflow Status | Success |
+
+### GitHub Actions Links
+
+[View GitHub Actions Workflow](https://github.com/halovie123/api-automation-pytest/actions/workflows/pytest.yml)
+
+[View Successful CI Run - 30 Passed](https://github.com/halovie123/api-automation-pytest/actions/runs/46029756239)
+
+> The results above are from a verified CI run.
+> Future results may vary because the API is a public
+> demo service.
+
+
 
 ## Observations and limitations
 
