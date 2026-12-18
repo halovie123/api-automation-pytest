@@ -61,11 +61,9 @@ api-automation-pytest/
 |       |-- pytest.yml
 |
 |-- api/
-|   |-- __init__.py
 |   |-- booking_client.py
 |
 |-- config/
-|   |-- __init__.py
 |   |-- settings.py
 |
 |-- data/
@@ -76,7 +74,6 @@ api-automation-pytest/
 |   |-- test_booking_extended.py
 |
 |-- conftest.py
-|-- settings.py
 |-- pytest.ini
 |-- requirements.txt
 |-- .gitignore

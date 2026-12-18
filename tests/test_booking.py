@@ -3,7 +3,7 @@ import pytest
 import requests
 from jsonschema import validate
 
-from settings import BASE_URL, USERNAME, PASSWORD
+from config.settings import BASE_URL, USERNAME, PASSWORD
 
 
 BOOKING_SCHEMA = {
@@ -97,13 +97,26 @@ def test_list_returns_bookings_when_requested(
 
 
 # TC07 - POST tạo booking
-def test_create_returns_valid_id_when_payload_valid(booking):
-    booking_id, payload = booking
+def test_create_returns_valid_id_when_payload_valid(
+    booking_client, booking_payload
+):
+    r = booking_client.create(booking_payload)
 
-    assert isinstance(booking_id, int)
-    assert booking_id > 0
+    assert r.status_code == 200, r.text
 
-    assert payload["firstname"] == "Minh"
+    body = r.json()
+    booking_id = body["bookingid"]
+
+    try:
+        assert isinstance(booking_id, int)
+        assert booking_id > 0
+
+        # So dữ liệu API trả về với dữ liệu đã gửi
+        assert body["booking"] == booking_payload
+
+    finally:
+        cleanup = booking_client.delete(booking_id)
+        assert cleanup.status_code == 201
 
 
 # TC08 - GET booking vừa tạo

@@ -9,3 +9,4 @@ report.xml
 reports/
 allure-results/
 allure-report/
+*.zip
